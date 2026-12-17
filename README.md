@@ -1,5 +1,7 @@
 # e6400-remote
 
+> **Frozen.** This tool is now part of [jtx-remote](https://github.com/jonnosan/jtx-remote) (its `e6400` plugin), where E6400 work continues. This repo stays as it is.
+
 A remote front panel and toolkit for the **E-mu E6400** sampler over MIDI, in Python with no dependencies.
 
 - **Stock EOS 4.62**: read the screen (as pixel art or a PNG), press any front-panel key, watch the keys pressed on
@@ -12,6 +14,13 @@ A remote front panel and toolkit for the **E-mu E6400** sampler over MIDI, in Py
 The protocol facts are written up in [jtx-undocumented-midi-details/e6400][findings] (remote panel and editor
 extras: [midi-undocumented.md][undoc]; the monitor: [eos-4.63.md][eos463]; the panel's menus: [menu-map.md][menus]).
 This repo is the tool; those pages are the reference.
+
+The remote panel this tool drives is E-mu's own protocol (E-mu product `7F`; E-mu's name for it, "PEPtalk", is
+reported by [lentferj/eosed](https://github.com/lentferj/eosed)), and others drove it before this project:
+[midimachines (2016)](https://midimachines.wordpress.com/2016/04/30/arduino-midi-and-sampler-ultra-series/) published
+the session handshake, [Ray Bellis's e-remote](https://www.emu.tools/#/e-remote) is a browser front panel for it, and
+[chrispurusha/EmuUtility](https://github.com/chrispurusha/EmuUtility) and [lentferj/eosed](https://github.com/lentferj/eosed)
+are open-source clients. The findings page adds the full command set read from the 4.62 firmware.
 
 Tested on one E6400 Classic with 1 MB of CPU RAM, on EOS 4.62 and 4.63. The other Classic EOS models (E4X, E4XT,
 e64, E-Synth) may well answer the same way but haven't been tried.
