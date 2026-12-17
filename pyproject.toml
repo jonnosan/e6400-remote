@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "e6400-remote"
+version = "0.1.0"
+description = "A remote front panel and toolkit for the E-mu E6400 (Classic EOS 4.62, and 4.63 with its SysEx monitor)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Jonno"}]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+rtmidi = ["python-rtmidi"]
+
+[project.scripts]
+e64 = "e64.cli:main"
+
+[project.urls]
+"Protocol findings" = "https://github.com/jonnosan/jtx-undocumented-midi-details/tree/main/e6400"
+
+[tool.setuptools]
+packages = ["e64", "e64.ext"]
+
+[tool.setuptools.package-data]
+"e64.ext" = ["*.s"]
