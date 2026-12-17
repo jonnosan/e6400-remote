@@ -242,7 +242,7 @@ class E6400:
         """Fetch sample n (its left/mono channel) by MIDI Sample Dump. While it sends a dump the unit ignores all
         incoming MIDI: it waits ~3.5 s after the header, then sends a packet every ~0.2 s whether ACKed or not
         (~190 frames a second). So: wait for quiet first, ACK anyway, and with max_frames let the rest go by. The
-        unit's dump starts with one zero word that is not in the sample: it is left out here."""
+        dump is the sample as stored, word for word (measured against a direct read of sound memory on 4.63)."""
         self.quiet()
         self.send(p.sds_request(self.device, n))
         h = p.sds_parse_header(self.wait_for(lambda m: p.sds_parse_header(m) is not None, timeout=8.0))
@@ -250,7 +250,7 @@ class E6400:
             raise RemoteError(f"sample {n}: {h['bits']}-bit dumps aren't handled")
         frames = h["frames"]
         self.dump_until = time.monotonic() + DUMP_FIRST_S + frames / DUMP_FRAMES_PER_S
-        want = frames if max_frames is None else min(frames, max_frames + 1)
+        want = frames if max_frames is None else min(frames, max_frames)
         words: list[int] = []
         k, first = -1, True
         self.send(p.sds_handshake(self.device, p.SDS_ACK, 0))
@@ -273,5 +273,5 @@ class E6400:
         if want < frames:
             self.quiet()
         words += [0x8000] * (want - len(words))
-        data = [w - 0x8000 for w in words[1:want]]
+        data = [w - 0x8000 for w in words[:want]]
         return Sampled(n, p.rate_from_period(h["period"]), data, h["loop"])

@@ -3,7 +3,7 @@
 It answers as a unit was measured to: the editor (parameters kept per preset/voice/zone, held to their ranges,
 names, new voice), the remote panel (a session; keys move between pages; the screen is sent only in an open
 session; keys pressed get no reply), Device Inquiry, MIDI Sample Dump both ways (a received sample is stored one
-word late; a dump starts with one zero word that isn't in the sample), and on "4.63" the monitor (peek, poke, call,
+word late; a dump sends it as stored), and on "4.63" the monitor (peek, poke, call,
 gates; RAM 0xF00000-0xFFFFFF only) and the sread extension once it is uploaded and gated.
 
 Modelled, not measured: the pages are a small subset, drawn with this file's own 3 x 5 font (not the unit's);
@@ -232,11 +232,13 @@ class SimE6400:
         name = name if name is not None else f"Sample {n:03d}"
         h[:16] = name.ljust(16).encode("latin-1")[:16]
         H = p.SAMPLE_HDR
-        h[H["end"]:H["end"] + 4] = (2 * (len(words) - 1)).to_bytes(4, "big")
-        h[H["base"]:H["base"] + 4] = base.to_bytes(4, "big")
+        for side in (0, 4):                      # a mono sample repeats its left side as the right (measured)
+            h[H["end"] + side:H["end"] + side + 4] = (2 * (len(words) - 1)).to_bytes(4, "big")
+            h[H["base"] + side:H["base"] + side + 4] = base.to_bytes(4, "big")
+            if loop:
+                h[H["loop_start"] + side:H["loop_start"] + side + 4] = (2 * loop[0]).to_bytes(4, "big")
+                h[H["loop_end"] + side:H["loop_end"] + side + 4] = (2 * loop[1]).to_bytes(4, "big")
         if loop:
-            h[H["loop_start"]:H["loop_start"] + 4] = (2 * loop[0]).to_bytes(4, "big")
-            h[H["loop_end"]:H["loop_end"] + 4] = (2 * loop[1]).to_bytes(4, "big")
             h[H["flags"]] |= 0x40
         h[H["rate"]:H["rate"] + 4] = rate.to_bytes(4, "big")
         addr = HEADERS + p.SAMPLE_HDR_LEN * n
@@ -280,7 +282,7 @@ class SimE6400:
                 self.reply(p.sds_handshake(self.dev, p.SDS_CANCEL, 0))
                 return
             words, rate, loop = s
-            data = [0x8000] + [(w + 0x8000) & 0xFFFF for w in words]     # the dump's extra leading zero word
+            data = [(w + 0x8000) & 0xFFFF for w in words]
             self.reply(p.sds_header(self.dev, n, rate, len(data), loop))
             self.dumping = deque(p.sds_packet(self.dev, k, data[i:i + p.SDS_WORDS])
                                  for k, i in enumerate(range(0, len(data), p.SDS_WORDS)))

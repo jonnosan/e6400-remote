@@ -135,7 +135,7 @@ class Unit(unittest.TestCase):
         self.assertEqual(stored[len(data):], [0, 0])            # and two frames longer
         self.assertEqual((rate, loop), (44099, (100, 900)))
         back = e.dump(20)
-        self.assertEqual(back.data, stored)         # the dump's leading zero word left out
+        self.assertEqual(back.data, stored)         # the dump is the sample as stored
         self.assertEqual(back.rate, 44100)
 
     def test_dump_max_frames(self):

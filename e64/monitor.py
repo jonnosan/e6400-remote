@@ -218,7 +218,7 @@ def sample_header(e: E6400, n: int) -> dict | None:
            "end": pair(H["end"]), "loop_start": pair(H["loop_start"]), "loop_end": pair(H["loop_end"]),
            "base": pair(H["base"]), "rate": int.from_bytes(h[H["rate"]:H["rate"] + 4], "big"), "flags": h[H["flags"]]}
     out["loop"] = bool(out["flags"] & 0xC0)
-    out["stereo"] = out["base"][1] != 0 and out["end"][1] > 0      # (how EOS marks stereo: not yet checked)
+    out["stereo"] = out["base"][1] != out["base"][0]     # a mono sample repeats its left side as the right (measured)
     return out
 
 

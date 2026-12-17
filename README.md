@@ -88,8 +88,8 @@ and after by id) and each screen is kept once as `DIR/screens/ID.bits` (1,920 by
   nanoseconds, so 44,100 Hz is stored as 44,099; on 4.63, `sample put` then writes the exact rate into the
   sample's header.
 - **Sample Dump out of the unit** runs on the unit's own timer and can't be stopped: it ignores all MIDI input,
-  ACKs included, until it has sent the whole sample. `sample get` waits for a previous dump to finish first. The
-  dump begins with a zero word that isn't in the sample; it is left out.
+  ACKs included, until it has sent the whole sample. `sample get` waits for a previous dump to finish first. What
+  arrives is the sample as stored, word for word.
 - **The unit drops SysEx** that overflows its 1 KB input queue, so `set` reads each value back before the next.
 
 ## Traps
